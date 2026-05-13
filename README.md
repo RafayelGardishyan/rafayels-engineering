@@ -2,7 +2,9 @@
 
 Rafayel's engineering toolkit for **Claude Code**, **OpenCode**, and now **Pi**.
 
-This repo stays compatible with the existing Claude/OpenCode plugin layout while also shipping a native **Pi package** with extensions for the tools that matter most:
+The main/global install is now intentionally **bootstrap-only**: it exposes `/re:new_repo` and `/re:existing_repo`, then those commands install and customize the prompts and skills a specific repository needs.
+
+This repo stays compatible with Claude/OpenCode project-local resources while also shipping a native **Pi package** with extensions for the tools that matter most:
 
 - memory
 - project-config
@@ -68,6 +70,13 @@ Install into the current project only:
 pi install -l /path/to/rafayels-engineering
 ```
 
+Both install modes expose only the bootstrap prompts by default:
+
+- `/re:new_repo`
+- `/re:existing_repo`
+
+Run one of those commands inside or near a repository to copy and customize project-local workflow prompts and skills from `references/project-resources/`.
+
 ## Toon preprocessing (Pi)
 
 `extensions/toon.ts` now runs a **transparent Pi-native preprocessing pipeline** for Bash tools:
@@ -93,10 +102,14 @@ export TOON_DETECT_SCRIPT=/path/to/custom/toon-detect.sh
 
 ## Memory setup
 
-Initialize memory once:
+Initialize memory after `/re:new_repo` or `/re:existing_repo` installs the memory skill into a project (memory is optional and not part of the minimal core set):
 
 ```bash
-python3 skills/memory/scripts/memory.py init
+# Claude/Pi project-local skill install
+python3 .claude/skills/memory/scripts/memory.py init
+
+# OpenCode project-local skill install
+python3 .opencode/skills/memory/scripts/memory.py init
 ```
 
 If your machine needs a specific interpreter:
@@ -165,8 +178,10 @@ These wrap the existing Python resolver/CLI so behavior stays aligned across har
 - `.claude-plugin/` — Claude Code plugin manifest
 - `.opencode/` — OpenCode config and resources
 - `extensions/` — Pi-native extensions
-- `skills/` — shared skills
-- `commands/` — prompt/command content
+- `commands/` — bootstrap prompt/command content (`/re:new_repo`, `/re:existing_repo`)
+- `prompts/` — Pi bootstrap prompt package entries
+- `references/project-resources/skills/` — project-local skill templates
+- `references/project-resources/commands/` — project-local prompt templates
 - `mcp-servers/` — Claude/OpenCode MCP servers that remain supported
 
 ## Current direction

@@ -5,7 +5,8 @@ import { join } from "node:path";
 
 export default function (pi: ExtensionAPI) {
   const possiblePaths = [
-    join(__dirname, "../skills/project-config/scripts/cli.py"),
+    join(__dirname, "../references/project-resources/skills/project-config/scripts/cli.py"),
+    join(process.cwd(), ".claude/skills/project-config/scripts/cli.py"),
     join(process.cwd(), "skills/project-config/scripts/cli.py"),
   ];
 

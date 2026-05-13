@@ -72,21 +72,26 @@ install_claude() {
   rm -rf "$plugin_root"
   ln -s "$REPO_DIR" "$plugin_root"
   say "${GREEN}✓ Claude Code installation complete${NC}"
-  say "${YELLOW}Note:${NC} this preserves the existing Claude plugin layout via ${plugin_root}"
+  say "${YELLOW}Note:${NC} the main plugin install is bootstrap-only. It exposes /re:new_repo and /re:existing_repo; run one of them inside a repository to install project-specific prompts and skills."
 }
 
 install_opencode() {
   local project_dir="$1"
   require_dir "$project_dir"
   require_command rsync
-  say "${YELLOW}Installing OpenCode resources into: $project_dir${NC}"
+  say "${YELLOW}Installing OpenCode bootstrap resources into: $project_dir${NC}"
   mkdir -p "$project_dir/.opencode"
 
-  if [[ -d "$REPO_DIR/.opencode" ]]; then
-    rsync -a "$REPO_DIR/.opencode/" "$project_dir/.opencode/"
+  mkdir -p "$project_dir/.opencode/commands"
+  if [[ -f "$REPO_DIR/.opencode/commands/new_repo.md" ]]; then
+    rsync -a "$REPO_DIR/.opencode/commands/new_repo.md" "$project_dir/.opencode/commands/new_repo.md"
+  fi
+  if [[ -f "$REPO_DIR/.opencode/commands/existing_repo.md" ]]; then
+    rsync -a "$REPO_DIR/.opencode/commands/existing_repo.md" "$project_dir/.opencode/commands/existing_repo.md"
   fi
 
-  say "${GREEN}✓ OpenCode installation complete${NC}"
+  say "${GREEN}✓ OpenCode bootstrap installation complete${NC}"
+  say "${YELLOW}Note:${NC} this copies only /new_repo and /existing_repo bootstrap commands. Run one of them to install project-specific OpenCode prompts and skills."
 }
 
 say "${CYAN}======================================================${NC}"
@@ -152,5 +157,8 @@ esac
 
 say ""
 say "${GREEN}Done.${NC}"
-say "Initialize memory once with:"
-say "  ${CYAN}${PYTHON_FOR_RAFAYELS_ENGINEERING:-python3} $REPO_DIR/skills/memory/scripts/memory.py init${NC}"
+say "Initialize memory after a repository setup installs the optional memory skill with:"
+say "  ${CYAN}${PYTHON_FOR_RAFAYELS_ENGINEERING:-python3} <project>/.claude/skills/memory/scripts/memory.py init${NC}  # Claude/Pi"
+say "  ${CYAN}${PYTHON_FOR_RAFAYELS_ENGINEERING:-python3} <project>/.opencode/skills/memory/scripts/memory.py init${NC}  # OpenCode"
+say "Template source (for bootstrap commands):"
+say "  ${CYAN}$REPO_DIR/references/project-resources/skills/memory/scripts/memory.py${NC}"

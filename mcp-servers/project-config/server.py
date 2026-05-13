@@ -9,8 +9,8 @@ Design notes:
   Structured errors let agents inspect `error_type` and act on `fix`
   hints without parsing tracebacks.
 - MCP stdio uses stdout for the protocol, so logging goes to stderr.
-- The resolver module lives in `skills/project-config/scripts/`; we
-  prepend that directory to sys.path rather than package-installing it,
+- The resolver module lives in `references/project-resources/skills/project-config/scripts/`;
+  we prepend that directory to sys.path rather than package-installing it,
   matching the codex-bridge approach of colocated stdlib-only servers.
 """
 
@@ -21,7 +21,11 @@ import sys
 from pathlib import Path
 
 _PLUGIN_ROOT = Path(__file__).resolve().parents[2]
-_RESOLVER_DIR = _PLUGIN_ROOT / "skills" / "project-config" / "scripts"
+_RESOLVER_CANDIDATES = [
+    _PLUGIN_ROOT / "references" / "project-resources" / "skills" / "project-config" / "scripts",
+    _PLUGIN_ROOT / "skills" / "project-config" / "scripts",
+]
+_RESOLVER_DIR = next((path for path in _RESOLVER_CANDIDATES if path.exists()), _RESOLVER_CANDIDATES[0])
 sys.path.insert(0, str(_RESOLVER_DIR))
 
 from resolver import (  # noqa: E402

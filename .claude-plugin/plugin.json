@@ -1,7 +1,7 @@
 {
   "name": "rafayels-engineering",
   "version": "1.2.3",
-  "description": "Rafayel's engineering toolkit: end-to-end feature workflow with brainstorm-plan-work-review-compound pipeline, case-based memory layer with vector retrieval, pattern detection and auto-PR generation, pluggable orchestrator strategies, Obsidian vault researcher, ADR management, dev logs, and project bootstrapping.",
+  "description": "Rafayel's engineering toolkit bootstrap plugin: exposes /re:new_repo and /re:existing_repo, then installs and customizes project-local workflow prompts, skills, memory, ADRs, dev logs, and review tooling per repository.",
   "author": {
     "name": "Rafayel"
   },

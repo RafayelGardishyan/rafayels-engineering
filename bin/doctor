@@ -12,7 +12,10 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-PROJECT_CONFIG="${PLUGIN_ROOT}/skills/project-config/scripts/project-config"
+PROJECT_CONFIG="${PLUGIN_ROOT}/references/project-resources/skills/project-config/scripts/project-config"
+if [[ ! -x "${PROJECT_CONFIG}" ]]; then
+  PROJECT_CONFIG="${PLUGIN_ROOT}/skills/project-config/scripts/project-config"
+fi
 
 # Discover the project root the way the resolver does: walk upward from
 # $PWD looking for .rafayels/. If found, run checks against that project.
