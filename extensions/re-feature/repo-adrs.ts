@@ -7,7 +7,8 @@ type RepoAdr = { id: string; title: string; path: string; content: string };
 
 async function getConfig(pi: ExtensionAPI, cwd: string, key: string): Promise<string | undefined> {
   const candidates = [
-    join(__dirname, "../../skills/project-config/scripts/cli.py"),
+    join(__dirname, "../../references/project-resources/skills/project-config/scripts/cli.py"),
+    join(cwd, ".claude/skills/project-config/scripts/cli.py"),
     join(cwd, "skills/project-config/scripts/cli.py"),
   ];
   const script = candidates.find((candidate) => existsSync(candidate)) ?? candidates[0];

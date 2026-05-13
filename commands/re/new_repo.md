@@ -6,7 +6,20 @@ argument-hint: "[optional: project name]"
 
 # Create New Repository
 
-Create a new git repository with the full rafayels-engineering toolkit installed from the start — documentation structure, skills, CLAUDE.md, and the compound engineering plugin.
+Create a new git repository and install the project-specific parts of the rafayels-engineering toolkit into that repository — documentation structure, selected prompts, selected skills, and `CLAUDE.md` with repo-specific context.
+
+## Bootstrap Install Model
+
+The main/global rafayels-engineering plugin installation is intentionally bootstrap-only. It exposes only `/re:new_repo` and `/re:existing_repo`. Do **not** assume the full prompt and skill library is globally active.
+
+When this command creates the target repository, choose and customize the resources that repository actually needs from the bundled template sources:
+
+- Claude/Pi prompt templates: `<rafayels_engineering_root>/references/project-resources/commands/`
+- Claude/Pi skill templates: `<rafayels_engineering_root>/references/project-resources/skills/`
+- OpenCode prompt templates: `<rafayels_engineering_root>/references/project-resources/opencode/commands/`
+- OpenCode skill templates: `<rafayels_engineering_root>/references/project-resources/opencode/skills/`
+
+First resolve `<rafayels_engineering_root>` from `RAFAYELS_ENGINEERING_ROOT`, `CLAUDE_PLUGIN_ROOT`, `OPENCODE_PLUGIN_ROOT`, the installed package path, or by asking the user for the local checkout/package path. Install resources project-locally only. Bake in the repository's test command, lint command, build command, dev-log path, ADR backend, docs path, language/framework, and project tracker.
 
 ## Project Name
 
@@ -16,7 +29,7 @@ Create a new git repository with the full rafayels-engineering toolkit installed
 
 ### Phase 1: Gather Project Information
 
-Use AskUserQuestion to collect details **one at a time**:
+Use `ask_user_question` to collect details **one at a time**:
 
 1. **Project name**: "What's the name of your new project?"
    - If provided via arguments, confirm: "Creating project '<name>'. Correct?"
@@ -84,13 +97,17 @@ mkdir -p docs/brainstorms
 mkdir -p docs/plans
 mkdir -p docs/solutions
 
-# Claude skills
+# Claude project-local skills (copy/customize from references/project-resources/skills)
 mkdir -p .claude/skills/check
 mkdir -p .claude/skills/test
 mkdir -p .claude/skills/fix
 mkdir -p .claude/skills/dev-log
 mkdir -p .claude/skills/using-adr-plugin
 mkdir -p .claude/skills/getting-started
+
+# Optional full workflow prompts (only if the user wants the full feature lifecycle)
+mkdir -p .claude/commands/re
+mkdir -p .claude/commands/workflows
 ```
 
 #### 3.2 Language-Specific Scaffolding
@@ -200,9 +217,28 @@ Add common Claude/IDE entries:
 - [Solutions](docs/solutions/) — Documented problem solutions
 ```
 
-### Phase 5: Install Skills with Baked-In Context
+### Phase 5: Install Selected Skills and Prompts with Baked-In Context
 
-Generate each skill file customized for this project:
+Generate each selected skill and prompt file customized for this project. Start with the core skills below; ask before installing optional workflows or specialty skills.
+
+Template copy pattern:
+
+```bash
+# Resolve once before copying templates.
+RAFAYELS_ENGINEERING_ROOT="${RAFAYELS_ENGINEERING_ROOT:-${CLAUDE_PLUGIN_ROOT:-${OPENCODE_PLUGIN_ROOT:-}}}"
+# If still empty, ask the user for the rafayels-engineering checkout/package path.
+
+# Example: copy a skill template before customizing it
+rm -rf .claude/skills/check
+cp -R "${RAFAYELS_ENGINEERING_ROOT}/references/project-resources/skills/check" .claude/skills/check
+
+# Example: install the feature workflow prompts only when requested
+cp "${RAFAYELS_ENGINEERING_ROOT}/references/project-resources/commands/re/feature.md" .claude/commands/re/feature.md
+rm -rf .claude/commands/workflows
+cp -R "${RAFAYELS_ENGINEERING_ROOT}/references/project-resources/commands/workflows" .claude/commands/workflows
+```
+
+Customize each copied file after copying; do not leave generic placeholder commands when project-specific values are known.
 
 **dev-log/SKILL.md**: Configure with the chosen dev log location, project name.
 
@@ -216,22 +252,23 @@ Generate each skill file customized for this project:
 
 **getting-started/SKILL.md**: Configure with language-specific setup steps.
 
-### Phase 6: Install Compound Engineering Plugin
+### Phase 6: Install Project-Local Agent References
 
-Ensure the compound engineering plugin is available:
+Do not install the whole prompt/skill library globally. The global plugin remains bootstrap-only.
 
-```bash
-# Check if already installed
-claude plugin list 2>/dev/null | grep compound
+For Claude Code projects, keep the customized resources under the repository's `.claude/` directory. If the project should keep using the bootstrap commands too, ensure the rafayels-engineering plugin is referenced:
 
-# If not installed, install it
-claude plugin add compound-engineering 2>/dev/null
-```
-
-Also ensure the rafayels-engineering plugin is referenced:
 ```bash
 claude plugin add <path-to-rafayels-engineering> 2>/dev/null
 ```
+
+For Pi projects, prefer a project-local package entry and resource filters so only bootstrap commands come from the package while customized repo resources live in the project:
+
+```bash
+pi install -l <path-to-rafayels-engineering>
+```
+
+For OpenCode projects, copy selected templates from `references/project-resources/opencode/` into `.opencode/`.
 
 ### Phase 7: Create GitHub Repository (if requested)
 
@@ -252,7 +289,7 @@ feat: initial project setup with rafayels-engineering toolkit
 
 - Project structure for <language/framework>
 - Documentation directories (brainstorms, plans, solutions)
-- Claude skills (check, test, fix, dev-log, adr, getting-started)
+- Project-local skills (check, test, fix, dev-log, adr, getting-started)
 - CLAUDE.md with project conventions
 - README.md
 
@@ -285,7 +322,7 @@ GitHub: <repo-url> (if created)
 
 Structure:
   <project-name>/
-  |- .claude/skills/     (6 skills installed)
+  |- .claude/skills/     (selected project-local skills)
   |- docs/
   |  |- brainstorms/
   |  |- plans/
@@ -302,9 +339,8 @@ Installed skills:
   - /getting-started — setup guide
 
 Available commands:
-  - /re:feature — full feature pipeline
-  - /workflows:brainstorm, /workflows:plan, /workflows:work
-  - /workflows:review, /workflows:compound
+  - /re:new_repo and /re:existing_repo from the bootstrap plugin
+  - /re:feature and /workflows:* if you chose to install the full lifecycle prompts project-locally
 
 Next steps:
   1. Review CLAUDE.md and adjust to your preferences

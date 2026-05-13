@@ -1,7 +1,7 @@
 {
   "name": "rafayels-engineering",
   "version": "1.2.3",
-  "description": "Rafayel's engineering toolkit: end-to-end feature workflow with brainstorm-plan-work-review-compound pipeline, case-based memory layer with vector retrieval, pattern detection and auto-PR generation, pluggable orchestrator strategies, Obsidian vault researcher, ADR management, dev logs, and project bootstrapping.",
+  "description": "Rafayel's engineering toolkit bootstrap package: exposes /re:new_repo and /re:existing_repo, then installs and customizes project-local workflow prompts, skills, memory, ADRs, dev logs, and review tooling per repository.",
   "license": "GPL-3.0",
   "keywords": [
     "pi-package",
@@ -13,13 +13,14 @@
   ],
   "pi": {
     "extensions": [
-      "extensions/*.ts"
+      "extensions/*.ts",
+      "!extensions/re-feature.ts",
+      "!extensions/test-workflow-tools.ts"
     ],
-    "skills": [
-      "skills"
-    ],
+    "skills": [],
     "prompts": [
-      "commands"
+      "prompts/re/new_repo.md",
+      "prompts/re/existing_repo.md"
     ]
   },
   "peerDependencies": {

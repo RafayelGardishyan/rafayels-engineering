@@ -6,7 +6,18 @@ argument-hint: "[optional: path to the repository]"
 
 # Set Up Existing Repository
 
-Configure the rafayels-engineering plugin for an existing project by gathering project-specific details and installing skills with baked-in context.
+Configure the rafayels-engineering plugin for an existing project by gathering project-specific details and installing selected project-local prompts and skills with baked-in context.
+
+## Bootstrap Install Model
+
+The main/global rafayels-engineering plugin installation is intentionally bootstrap-only. It exposes only `/re:new_repo` and `/re:existing_repo`. Do **not** assume the full prompt and skill library is globally active.
+
+When this command configures the target repository, choose and customize only the resources that repository needs from the bundled template sources:
+
+- OpenCode prompt templates: `<rafayels_engineering_root>/references/project-resources/opencode/commands/`
+- OpenCode skill templates: `<rafayels_engineering_root>/references/project-resources/opencode/skills/`
+
+First resolve `<rafayels_engineering_root>` from `RAFAYELS_ENGINEERING_ROOT`, `CLAUDE_PLUGIN_ROOT`, `OPENCODE_PLUGIN_ROOT`, the installed package path, or by asking the user for the local checkout/package path. Install resources project-locally only. Bake in the repository's test command, lint command, build command, dev-log path, ADR backend, docs path, language/framework, and project tracker.
 
 ## Repository Path
 
@@ -16,7 +27,7 @@ Configure the rafayels-engineering plugin for an existing project by gathering p
 
 ### Phase 1: Identify the Repository
 
-**If no path provided**, use AskUserQuestion:
+**If no path provided**, use `ask_user_question`:
 "What's the path to your existing repository? (e.g., `/Users/you/projects/my-app`)"
 
 Verify the path exists and is a git repository:
@@ -28,7 +39,7 @@ If not a git repo, ask: "This directory isn't a git repository. Would you like t
 
 ### Phase 2: Gather Project Information
 
-Use AskUserQuestion to collect the following details **one at a time**:
+Use `ask_user_question` to collect the following details **one at a time**:
 
 1. **Project name**: "What's the name of this project?" (suggest based on directory name)
 
@@ -68,25 +79,26 @@ Use AskUserQuestion to collect the following details **one at a time**:
 10. **Project tracker**: "What project tracker do you use?"
     - Options: GitHub Issues, Linear, None
 
-### Phase 3: Install Plugin Skills
+### Phase 3: Install Selected Project-Local Skills and Prompts
 
-Create the `.claude/` directory structure in the target repo with project-specific details baked into each skill.
+Create the `.opencode/` directory structure in the target repo with project-specific details baked into each selected skill. Start with the core skills; ask before installing optional workflow prompts or specialty skills.
 
 ```bash
-mkdir -p <repo_path>/.claude/skills/check
-mkdir -p <repo_path>/.claude/skills/test
-mkdir -p <repo_path>/.claude/skills/fix
-mkdir -p <repo_path>/.claude/skills/dev-log
-mkdir -p <repo_path>/.claude/skills/using-adr-plugin
-mkdir -p <repo_path>/.claude/skills/getting-started
+mkdir -p <repo_path>/.opencode/skills/check
+mkdir -p <repo_path>/.opencode/skills/test
+mkdir -p <repo_path>/.opencode/skills/fix
+mkdir -p <repo_path>/.opencode/skills/dev-log
+mkdir -p <repo_path>/.opencode/skills/using-adr-plugin
+mkdir -p <repo_path>/.opencode/skills/getting-started
+mkdir -p <repo_path>/.opencode/commands
 mkdir -p <repo_path>/docs/brainstorms
 mkdir -p <repo_path>/docs/plans
 mkdir -p <repo_path>/docs/solutions
 ```
 
-#### 3.1 Generate `CLAUDE.md`
+#### 3.1 Generate `AGENTS.md`
 
-Create or update `<repo_path>/CLAUDE.md` with project-specific configuration:
+Create or update `<repo_path>/AGENTS.md` with project-specific configuration:
 
 ```markdown
 # Project: <project_name>
@@ -116,9 +128,31 @@ Create or update `<repo_path>/CLAUDE.md` with project-specific configuration:
 - Write dev log entries after merging PRs
 ```
 
-#### 3.2 Install Skills with Baked-In Paths
+#### 3.2 Install Skills and Prompts with Baked-In Paths
 
-For each skill, customize the template with the gathered project details:
+For each selected skill or prompt, copy from the template source and customize the file with the gathered project details:
+
+```bash
+# Resolve once before copying templates.
+RAFAYELS_ENGINEERING_ROOT="${RAFAYELS_ENGINEERING_ROOT:-${CLAUDE_PLUGIN_ROOT:-${OPENCODE_PLUGIN_ROOT:-}}}"
+# If still empty, ask the user for the rafayels-engineering checkout/package path.
+
+# Example: core skill
+rm -rf <repo_path>/.opencode/skills/check
+cp -R "${RAFAYELS_ENGINEERING_ROOT}/references/project-resources/opencode/skills/check" <repo_path>/.opencode/skills/check
+
+# Example: optional full feature lifecycle prompts
+cp "${RAFAYELS_ENGINEERING_ROOT}/references/project-resources/opencode/commands/feature.md" <repo_path>/.opencode/commands/feature.md
+cp "${RAFAYELS_ENGINEERING_ROOT}/references/project-resources/opencode/commands/brainstorm.md" <repo_path>/.opencode/commands/brainstorm.md
+cp "${RAFAYELS_ENGINEERING_ROOT}/references/project-resources/opencode/commands/plan.md" <repo_path>/.opencode/commands/plan.md
+cp "${RAFAYELS_ENGINEERING_ROOT}/references/project-resources/opencode/commands/work.md" <repo_path>/.opencode/commands/work.md
+cp "${RAFAYELS_ENGINEERING_ROOT}/references/project-resources/opencode/commands/review.md" <repo_path>/.opencode/commands/review.md
+cp "${RAFAYELS_ENGINEERING_ROOT}/references/project-resources/opencode/commands/compound.md" <repo_path>/.opencode/commands/compound.md
+```
+
+Do not blindly copy every template. Install only the core set plus any workflows/specialty skills the user wants.
+
+Core skill templates to customize:
 
 **dev-log/SKILL.md**: Replace vault path and project name with the user's answers.
 
@@ -132,21 +166,11 @@ For each skill, customize the template with the gathered project details:
 
 **getting-started/SKILL.md**: Customize setup steps for the user's project.
 
-### Phase 4: Install Plugin Reference
+### Phase 4: Install Bootstrap Plugin Reference
 
-Add the rafayels-engineering plugin to the project's Claude settings so `/re:feature` and other commands are available:
+Keep the bootstrap install small. Full workflow commands should come from the customized project-local `.opencode/commands/` files if the user chose to install them.
 
-Check if `.claude/settings.json` exists and add the plugin:
-
-```bash
-# Check for existing settings
-cat <repo_path>/.claude/settings.json 2>/dev/null || echo '{}'
-```
-
-Ensure the rafayels-engineering plugin path is referenced. If using a global plugin installation, the user may need to add it via:
-```bash
-claude plugin add <path-to-rafayels-engineering>
-```
+If the project should retain `/new_repo` and `/existing_repo`, keep those bootstrap command files in `.opencode/commands/`. Copy selected templates from `references/project-resources/opencode/` into `.opencode/` rather than copying every bundled resource.
 
 ### Phase 5: Verify Setup
 
@@ -155,14 +179,14 @@ Run a quick verification:
 ```bash
 cd <repo_path>
 
-# Check .claude directory
-ls -la .claude/skills/
+# Check .opencode directory
+ls -la .opencode/skills/
 
 # Check docs directories
 ls -la docs/brainstorms/ docs/plans/ docs/solutions/ 2>/dev/null
 
-# Check CLAUDE.md
-cat CLAUDE.md
+# Check AGENTS.md
+cat AGENTS.md
 
 # Verify git status
 git status
@@ -186,23 +210,22 @@ Installed skills:
   - /using-adr-plugin — manage ADRs at <adr_location>
   - /getting-started — project setup guide
 
+Optional project-local commands:
+  - /re:feature and /workflows:* if the user opted into the full lifecycle prompts
+
 Created directories:
   - docs/brainstorms/
   - docs/plans/
   - docs/solutions/
 
 Configuration:
-  - CLAUDE.md — project conventions and settings
+  - AGENTS.md — project conventions and settings
 
 Available commands:
-  - /re:feature — full feature pipeline
-  - /workflows:brainstorm — explore ideas
-  - /workflows:plan — create implementation plans
-  - /workflows:work — execute plans
-  - /workflows:review — code review
-  - /workflows:compound — document solutions
+  - /re:new_repo and /re:existing_repo from the bootstrap plugin
+  - /re:feature and /workflows:* if installed project-locally
 
 Next steps:
-  1. Review CLAUDE.md and adjust conventions
+  1. Review AGENTS.md and adjust conventions
   2. Run /re:feature to start your first feature!
 ```
